@@ -6,7 +6,6 @@ import java.util.Map;
 public class ReferenceData {
 
     private final List<String> positions70;
-    private final List<String> positions100;
     private final Map<String, String> commanderPositions;
 
     public ReferenceData(
@@ -15,16 +14,11 @@ public class ReferenceData {
             Map<String, String> commanderPositions
     ) {
         this.positions70 = positions70;
-        this.positions100 = positions100;
         this.commanderPositions = commanderPositions;
     }
 
     public List<String> getPositions70() {
         return positions70;
-    }
-
-    public List<String> getPositions100() {
-        return positions100;
     }
 
     public Map<String, String> getCommanderPositions() {
