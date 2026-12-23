@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title>Позиції</title>
+    <link rel="stylesheet" th:href="@{/app.css}">
+</head>
+<body>
+<nav th:replace="~{layout :: nav}"></nav>
+<p class="ok" th:if="${message}" th:text="${message}"></p>
+<p class="error" th:if="${error}" th:text="${error}"></p>
+<h1>Коди позицій</h1>
+<form class="row" method="post" th:action="@{/admin/positions}">
+    <label>Новий код <input name="code" required></label>
+    <label><input type="checkbox" name="in70" value="true"> на 70</label>
+    <label><input type="checkbox" name="tz" value="true"> ТЗ</label>
+    <button>Додати</button>
+</form>
+<form class="row" method="post" th:each="p : ${positions}" th:action="@{/admin/positions}">
+    <b th:text="${p.code}"></b>
+    <input type="hidden" name="code" th:value="${p.code}">
+    <label><input type="checkbox" name="in70" value="true" th:checked="${p.in70}"> на 70</label>
+    <label><input type="checkbox" name="tz" value="true" th:checked="${p.tz}"> ТЗ</label>
+    <button>Зберегти</button>
+</form>
+</body>
+</html>

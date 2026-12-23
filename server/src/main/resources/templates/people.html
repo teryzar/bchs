@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title>Особовий склад</title>
+    <link rel="stylesheet" th:href="@{/app.css}">
+</head>
+<body>
+<nav th:replace="~{layout :: nav}"></nav>
+<p class="ok" th:if="${message}" th:text="${message}"></p>
+<p class="error" th:if="${error}" th:text="${error}"></p>
+<form class="row" method="get" th:action="@{/people}">
+    <label>Підрозділ
+        <select name="division">
+            <option th:each="d : ${divisions}" th:value="${d.id}" th:text="${d.name}" th:selected="${d.id == division}"></option>
+        </select>
+    </label>
+    <button>Показати</button>
+</form>
+<div th:if="${division != null}">
+<h2>Додати людину</h2>
+<form class="row" method="post" th:action="@{/people/add}">
+    <input type="hidden" name="division" th:value="${division}">
+    <label>Звання <input name="rank" required></label>
+    <label>ПІБ <input name="fullName" required size="40"></label>
+    <button>Додати</button>
+</form>
+
+<h2>Особовий склад</h2>
+<details th:each="p : ${people}">
+    <summary th:text="${p.rank + ' ' + p.fullName + (p.commander ? ' (командир)' : '')}"></summary>
+    <form class="row" method="post" th:action="@{/people/edit}">
+        <input type="hidden" name="division" th:value="${division}"><input type="hidden" name="person" th:value="${p.id}">
+        <label>Звання <input name="rank" th:value="${p.rank}" required></label>
+        <label>ПІБ <input name="fullName" th:value="${p.fullName}" required size="40"></label>
+        <label>Звання діє з <input type="date" name="from" th:value="${today}" required></label>
+        <button>Зберегти</button>
+    </form>
+    <form class="row" method="post" th:action="@{/people/attach}">
+        <input type="hidden" name="division" th:value="${division}"><input type="hidden" name="person" th:value="${p.id}">
+        <label>Придати до
+            <select name="target">
+                <option th:each="d : ${divisions}" th:if="${d.id != division}" th:value="${d.id}" th:text="${d.name}"></option>
+            </select>
+        </label>
+        <label>з <input type="date" name="from" th:value="${today}" required></label>
+        <label>по (можна порожнє) <input type="date" name="to"></label>
+        <button>Придати</button>
+    </form>
+    <form class="row" method="post" th:action="@{/people/transfer}">
+        <input type="hidden" name="division" th:value="${division}"><input type="hidden" name="person" th:value="${p.id}">
+        <label>Перевести до
+            <select name="target">
+                <option th:each="d : ${divisions}" th:if="${d.id != division}" th:value="${d.id}" th:text="${d.name}"></option>
+            </select>
+        </label>
+        <label>з <input type="date" name="from" th:value="${today}" required></label>
+        <button>Перевести</button>
+        <span class="hint">Придання від цієї дати буде закрито.</span>
+    </form>
+    <form class="row" method="post" th:action="@{/people/depart}">
+        <input type="hidden" name="division" th:value="${division}"><input type="hidden" name="person" th:value="${p.id}">
+        <label>Відсутній у списках з <input type="date" name="date" required></label>
+        <button>Позначити вибуття</button>
+        <span class="hint">Записи в таблиці від цієї дати буде видалено.</span>
+    </form>
+    <form class="row" method="post" th:action="@{/people/commander}">
+        <input type="hidden" name="division" th:value="${division}"><input type="hidden" name="person" th:value="${p.id}">
+        <input type="hidden" name="expected" th:value="${commanders.isEmpty() ? 0 : commanders[0].id}">
+        <label>Командир з <input type="date" name="from" th:value="${today}" required></label>
+        <button>Призначити командиром</button>
+    </form>
+</details>
+
+<h2>Командири</h2>
+<p th:if="${commanders.isEmpty()}">Немає.</p>
+<div class="row" th:each="c : ${commanders}">
+    <span th:text="${c.fullName + ': ' + (c.startsOn == null ? 'початок невідомий' + (c.endsOn == null ? ', триває' : ', по ' + #temporals.format(c.endsOn, 'dd.MM.yyyy')) : 'з ' + #temporals.format(c.startsOn, 'dd.MM.yyyy') + (c.endsOn == null ? ', триває' : ' по ' + #temporals.format(c.endsOn, 'dd.MM.yyyy')))}"></span>
+    <form method="post" th:if="${c.last && c.startsOn != null}" th:action="@{/people/commander/cancel}">
+        <input type="hidden" name="division" th:value="${division}"><input type="hidden" name="appointment" th:value="${c.id}">
+        <button>Скасувати</button>
+    </form>
+</div>
+
+<h2>Придання</h2>
+<p th:if="${attachments.isEmpty()}">Немає.</p>
+<div class="row" th:each="a : ${attachments}">
+    <span th:text="${a.fullName + ': ' + a.fromDivision + ' → ' + a.toDivision + ', з ' + #temporals.format(a.startsOn, 'dd.MM.yyyy') + (a.endsOn == null ? ', триває' : ' по ' + #temporals.format(a.endsOn, 'dd.MM.yyyy'))}"></span>
+    <form class="row" method="post" th:action="@{/people/attachment/close}">
+        <input type="hidden" name="division" th:value="${division}"><input type="hidden" name="attachment" th:value="${a.id}">
+        <label>Останній день <input type="date" name="to" th:value="${a.endsOn != null ? a.endsOn : today}" required></label>
+        <button>Зберегти</button>
+    </form>
+    <form method="post" th:action="@{/people/attachment/delete}">
+        <input type="hidden" name="division" th:value="${division}"><input type="hidden" name="attachment" th:value="${a.id}">
+        <button>Видалити помилкове</button>
+    </form>
+</div>
+
+<div th:if="${!transfers.isEmpty()}">
+    <h2>Переведення</h2>
+    <div class="row" th:each="t : ${transfers}">
+        <span th:text="${t.fullName + ': ' + t.fromDivision + ' → ' + t.toDivision + ', з ' + #temporals.format(t.fromDay, 'dd.MM.yyyy')}"></span>
+        <form method="post" th:if="${t.last}" th:action="@{/people/transfer/cancel}">
+            <input type="hidden" name="division" th:value="${division}"><input type="hidden" name="transfer" th:value="${t.id}">
+            <button>Скасувати</button>
+        </form>
+    </div>
+</div>
+
+<div th:if="${!departed.isEmpty()}">
+    <h2>Вибули</h2>
+    <form class="row" method="post" th:each="p : ${departed}" th:action="@{/people/restore}">
+        <input type="hidden" name="division" th:value="${division}"><input type="hidden" name="person" th:value="${p.id}">
+        <span th:text="${p.rank + ' ' + p.fullName + ', з ' + #temporals.format(p.departedOn, 'dd.MM.yyyy')}"></span>
+        <button>Відновити</button>
+    </form>
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<nav th:fragment="nav">
+    <a th:if="${isOperator}" th:href="@{/sheet}">Таблиця</a>
+    <a th:if="${isOperator}" th:href="@{/people}">Особовий склад</a>
+    <a th:if="${isOperator}" th:href="@{/reports}">Звіти</a>
+    <a th:if="${isAdmin}" th:href="@{/admin/users}">Користувачі</a>
+    <a th:if="${isAdmin}" th:href="@{/admin/positions}">Позиції</a>
+    <form method="post" th:action="@{/logout}"><button>Вийти</button></form>
+</nav>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title>Таблиця</title>
+    <link rel="stylesheet" th:href="@{/app.css}">
+    <meta name="csrf-header" th:content="${_csrf.headerName}">
+    <meta name="csrf-token" th:content="${_csrf.token}">
+</head>
+<body>
+<nav th:replace="~{layout :: nav}"></nav>
+<p class="ok" th:if="${message}" th:text="${message}"></p>
+<p class="error" th:if="${error}" th:text="${error}"></p>
+<div class="toolbar">
+    <form method="get" th:action="@{/sheet}">
+        <label>Підрозділ
+            <select name="division">
+                <option th:each="d : ${divisions}" th:value="${d.id}" th:text="${d.name}" th:selected="${d.id == division}"></option>
+            </select>
+        </label>
+        <label>Місяць <input type="month" name="month" th:value="${month}"></label>
+        <button>Показати</button>
+    </form>
+    <form method="post" th:action="@{/sheet/copy}" th:if="${division != null}">
+        <input type="hidden" name="division" th:value="${division}">
+        <label>День <input type="date" name="day" required></label>
+        <button>Скопіювати з попереднього дня</button>
+    </form>
+</div>
+<p id="status" role="status"></p>
+<p th:if="${divisions.isEmpty()}">У базі немає підрозділів. Спершу виконайте імпорт.</p>
+<table class="sheet" th:if="${!divisions.isEmpty()}">
+    <thead>
+    <tr>
+        <th>Звання</th>
+        <th>ПІБ</th>
+        <th th:each="day : ${days}" th:text="${day.dayOfMonth}"></th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="row : ${rows}">
+        <td th:text="${row.rank}"></td>
+        <td class="name" th:text="${row.name + (row.attachedHere ? ' *' : '')}"></td>
+        <td th:each="cell, i : ${row.cells}" th:classappend="${cell.attachment} ? attached">
+            <input th:if="${cell.active}" placeholder=" " autocomplete="off" th:value="${cell.code}" th:attr="data-person=${row.personId},data-day=${cell.day},data-col=${i.index},data-saved=${cell.code},aria-label=${row.name + ' ' + cell.day}" th:title="${cell.note}">
+            <span th:unless="${cell.active}" th:text="${cell.code}" th:title="${cell.note}"></span>
+        </td>
+    </tr>
+    </tbody>
+</table>
+<p class="hint">* приданий з іншого підрозділу. Виділені клітинки: дні придання. Enter і стрілки вгору/вниз переходять між рядками.</p>
+<script th:src="@{/sheet/sheet.js}"></script>
+</body>
+</html>

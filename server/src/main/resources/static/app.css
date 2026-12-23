@@ -1,0 +1,18 @@
+body { font: 14px system-ui, sans-serif; margin: 1rem; }
+nav, .toolbar, .row, .toolbar form { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; }
+nav form { margin-left: auto; }
+.row { margin: .4rem 0; }
+.row b { min-width: 9rem; }
+.toolbar { justify-content: space-between; margin-top: 1rem; }
+.login { display: grid; gap: .75rem; max-width: 18rem; margin: 4rem auto; }
+.login label { display: grid; gap: .25rem; }
+.ok { color: #176b2c; }
+.error { color: #a30000; }
+.sheet { border-collapse: collapse; }
+.sheet th, .sheet td { border: 1px solid #ccc; padding: 0 .25rem; white-space: nowrap; }
+.sheet thead th { position: sticky; top: 0; background: #f2f2f2; }
+.sheet input { width: 4.5rem; border: 0; background: transparent; text-align: center; font: inherit; padding: .3rem 0; }
+.sheet input:placeholder-shown { background: #fff6cc; }
+.sheet td.attached { background: #e4efff; }
+.sheet input.bad { background: #ffd6d6; }
+.hint { color: #555; }

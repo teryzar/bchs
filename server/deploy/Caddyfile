@@ -1,0 +1,10 @@
+{
+	# Браузер, що заходить за IP-адресою, не надсилає SNI
+	default_sni {$BCHS_HOST}
+}
+
+{$BCHS_HOST} {
+	# Власний центр сертифікації: працює без інтернету
+	tls internal
+	reverse_proxy app:8080
+}

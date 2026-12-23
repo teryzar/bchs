@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title>Вхід</title>
+    <link rel="stylesheet" th:href="@{/app.css}">
+</head>
+<body>
+<form class="login" method="post" th:action="@{/login}">
+    <p class="error" th:if="${param.error}">Невірний логін або пароль, або обліковий запис вимкнено</p>
+    <p class="error" th:if="${param.blocked}">Забагато невдалих спроб. Спробуйте за 15 хвилин.</p>
+    <label>Логін <input name="username" required autofocus></label>
+    <label>Пароль <input name="password" type="password" required></label>
+    <button>Увійти</button>
+</form>
+</body>
+</html>
