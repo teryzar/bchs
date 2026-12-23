@@ -22,9 +22,11 @@ import java.io.ByteArrayInputStream;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
@@ -163,6 +165,38 @@ class OperatorIT {
 
         people.cancelTransfer("operator", jdbc.queryForObject("SELECT id FROM transfer", Long.class));
         assertThat(cell(first, person, day2)).isTrue();
+    }
+
+    @Test
+    void transferredPersonIsNotShownInOtherDivisionsMonths() {
+        LocalDate day1 = TestWorkbooks.DAY1;
+        long first = id("division", "name", "1 мр");
+        long second = id("division", "name", "2 мр");
+        YearMonth november = YearMonth.of(2026, 11);
+        YearMonth december = YearMonth.of(2026, 12);
+        YearMonth january = YearMonth.of(2027, 1);
+        long moved = newPerson(first, "Переведений Прохір");
+        people.transfer("operator", moved, second, day1.plusDays(9));
+
+        List<SheetService.Cell> old = row(first, moved, december).orElseThrow().cells();
+        assertThat(old.get(8).active()).isTrue();
+        assertThat(old.get(9).active()).isFalse();
+        assertThat(old.get(9).note()).isEqualTo("у підрозділі 2 мр");
+        List<SheetService.Cell> next = row(second, moved, december).orElseThrow().cells();
+        assertThat(next.get(8).active()).isFalse();
+        assertThat(next.get(9).active()).isTrue();
+        assertThat(row(first, moved, january)).isEmpty();
+        assertThat(row(second, moved, november)).isEmpty();
+        assertThat(row(second, moved, january).orElseThrow().cells())
+                .hasSize(31).allMatch(SheetService.Cell::active);
+
+        // переведення з першого числа: у старому підрозділі січня вже немає
+        long later = newPerson(first, "Пізніший Петро");
+        people.transfer("operator", later, second, january.atDay(1));
+
+        assertThat(row(first, later, january)).isEmpty();
+        assertThat(row(first, later, december).orElseThrow().cells())
+                .hasSize(31).allMatch(SheetService.Cell::active);
     }
 
     @Test
@@ -542,6 +576,10 @@ class OperatorIT {
         return sheets.rows(division, java.time.YearMonth.from(day)).stream()
                 .filter(row -> row.personId() == person)
                 .anyMatch(row -> row.cells().get(day.getDayOfMonth() - 1).active());
+    }
+
+    private Optional<SheetService.Row> row(long division, long person, YearMonth month) {
+        return sheets.rows(division, month).stream().filter(row -> row.personId() == person).findFirst();
     }
 
     private long id(String table, String column, String value) {
