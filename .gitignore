@@ -38,3 +38,9 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+### Local files
+logs/
+out/
+dependency-reduced-pom.xml
+.claude/settings.local.json
